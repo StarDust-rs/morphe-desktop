@@ -39,7 +39,6 @@ import app.morphe.gui.ui.theme.outlineBorder
 import app.morphe.gui.util.MorpheFilePicker
 import app.morphe.morphe_desktop.generated.resources.*
 import app.morphe.patcher.apk.ApkUtils
-import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -70,7 +69,8 @@ internal fun SigningSection(
     var keystoreError by remember { mutableStateOf<String?>(null) }
 
     var keystoreExistsTrigger by remember { mutableStateOf(0) }
-    val keystoreFile = keystorePath?.let { File(it) }
+    // The stored path may be bundle-relative, so resolve it the way the patch engine does
+    val keystoreFile = keystorePath?.let(PortablePaths::resolve)
     val keystoreExists = remember(keystorePath, keystoreExistsTrigger) {
         keystoreFile?.exists() == true
     }
@@ -342,7 +342,7 @@ internal fun SigningSection(
                                 chosenPath
                             }
 
-                            val file = File(path)
+                            val file = PortablePaths.resolve(path)
                             withContext(Dispatchers.IO) {
                                 KeystoreService.shared.generateKeystore(
                                     destination = file,
@@ -467,9 +467,9 @@ internal fun SigningSection(
         }
     }
 
-    if (showKeystoreInfo && keystorePath != null) {
+    if (showKeystoreInfo && keystoreFile != null) {
         KeystoreInfoDialog(
-            keystorePath = keystorePath,
+            keystorePath = keystoreFile.absolutePath,
             password = keystorePassword,
             alias = keystoreAlias,
             entryPassword = keystoreEntryPassword,

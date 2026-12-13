@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.morphe.engine.util.PortablePaths
 import app.morphe.gui.ui.components.MorpheButton
 import app.morphe.gui.ui.components.MorpheButtonSize
 import app.morphe.gui.ui.components.MorpheButtonVariant
@@ -23,7 +24,6 @@ import app.morphe.gui.ui.theme.MorpheTheme
 import app.morphe.gui.ui.theme.outlineBorder
 import app.morphe.gui.util.MorpheFilePicker
 import app.morphe.morphe_desktop.generated.resources.*
-import java.io.File
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -38,7 +38,8 @@ internal fun OutputFolderSection(
     val dimens = MorpheTheme.dimens
     val scope = rememberCoroutineScope()
     val alpha = if (enabled) 1f else 0.4f
-    val outputDir = defaultOutputDirectory?.let { File(it) }
+    // The stored path may be bundle-relative, so resolve it the way the patch engine does
+    val outputDir = defaultOutputDirectory?.let(PortablePaths::resolve)
     val outputDirExists = outputDir?.isDirectory == true
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
